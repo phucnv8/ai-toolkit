@@ -1,0 +1,7 @@
+{
+  "name": "frontend",
+  "description": "Framework-agnostic web front-end conventions: accessibility, performance, security, UI states.",
+  "author": {
+    "name": "phuc.nguyen"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-toolkit": {
+      "source": { "source": "github", "repo": "<your-github-user>/<this-repo>" }
+    }
+  },
+  "enabledPlugins": {
+    "dart@ai-toolkit": true,
+    "flutter@ai-toolkit": true
+  }
+}

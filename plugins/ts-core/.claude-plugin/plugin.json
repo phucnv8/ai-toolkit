@@ -1,0 +1,7 @@
+{
+  "name": "ts-core",
+  "description": "TypeScript conventions, independent of any framework. Usable alongside frontend/react/nextjs or on its own (Node, libraries).",
+  "author": {
+    "name": "phuc.nguyen"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "dart",
+  "description": "Dart language conventions and testing, independent of Flutter.",
+  "author": {
+    "name": "phuc.nguyen"
+  }
+}

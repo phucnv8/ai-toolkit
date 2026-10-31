@@ -1,0 +1,8 @@
+{
+  "name": "react",
+  "description": "React conventions and workflows, valid for any React project (Vite, CRA, Next.js). Builds on the frontend plugin.",
+  "author": {
+    "name": "phuc.nguyen"
+  },
+  "dependencies": ["frontend", "ts-core"]
+}

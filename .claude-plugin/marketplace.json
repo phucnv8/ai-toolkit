@@ -1,0 +1,37 @@
+{
+  "name": "ai-toolkit",
+  "description": "Personal rules and skills for TypeScript, React, Next.js, Dart and Flutter.",
+  "owner": { "name": "phuc.nguyen" },
+  "plugins": [
+    {
+      "name": "frontend",
+      "source": "./plugins/frontend",
+      "description": "Framework-agnostic web front-end conventions"
+    },
+    {
+      "name": "react",
+      "source": "./plugins/react",
+      "description": "React conventions and workflows (depends on frontend)"
+    },
+    {
+      "name": "nextjs",
+      "source": "./plugins/nextjs",
+      "description": "Next.js App Router conventions and workflows (depends on react)"
+    },
+    {
+      "name": "ts-core",
+      "source": "./plugins/ts-core",
+      "description": "TypeScript conventions, standalone"
+    },
+    {
+      "name": "dart",
+      "source": "./plugins/dart",
+      "description": "Dart language conventions and testing"
+    },
+    {
+      "name": "flutter",
+      "source": "./plugins/flutter",
+      "description": "Flutter conventions and workflows (depends on dart)"
+    }
+  ]
+}

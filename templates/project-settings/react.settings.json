@@ -1,0 +1,12 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-toolkit": {
+      "source": { "source": "github", "repo": "<your-github-user>/<this-repo>" }
+    }
+  },
+  "enabledPlugins": {
+    "frontend@ai-toolkit": true,
+    "react@ai-toolkit": true,
+    "ts-core@ai-toolkit": true
+  }
+}
