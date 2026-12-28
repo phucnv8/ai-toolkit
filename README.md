@@ -11,7 +11,7 @@ A Claude Code plugin marketplace holding my personal rules and skills. One repo,
 | `nextjs` | Next.js App Router conventions, route scaffolding | `react`, `frontend` |
 | `ts-core` | TypeScript conventions, type-error fixing | none |
 | `dart` | Dart conventions, testing | none |
-| `flutter` | Flutter conventions, feature scaffolding | `dart` |
+| `flutter` | Flutter conventions, feature scaffolding, test rules, test writing and review | `dart` |
 
 `ts-core` is deliberately separate: install it next to `frontend`/`react`/`nextjs` for TypeScript projects, or alone for Node and libraries.
 
