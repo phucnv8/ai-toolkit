@@ -21,6 +21,7 @@ The marks after each title show how well the rule is supported: ●●● two or
 
 **AT-02 · `block` · New behavior has tests for success and for failure ●●●**
 - Judge: list the failure paths the change adds or alters (offline, 4xx/5xx, empty data). Each has a test at some level. A skipped test does not count.
+- A change to the tables of a database on the phone alters behavior for everyone who updates the app. It needs an upgrade test from the released versions, one that also checks that the data is still there. Template: section 2 of [special-tests.md](../../write-flutter-tests/references/special-tests.md).
 - A change that only adds tests for existing code is not blocked by this rule.
 
 **AT-03 · `block` · A bug fix comes with a test that reproduces the bug ●●●**
@@ -113,24 +114,28 @@ The marks after each title show how well the rule is supported: ●●● two or
 
 **AT-17 · `should` · No dependence on the real clock or random values ●●●**
 - Ask: would it pass at 23:59, at the weekend, next year? If not, raise to `block`.
+- Would it pass in another time zone? Write instants with `DateTime.utc`; a `DateTime(...)` or `toLocal()` follows the machine, and CI usually runs in UTC. When a test is red in one zone only, look at the app first: a rule about a business day must not follow the time zone of the phone.
 - Expiry dates in fixtures are far enough away and commented, or computed at run time.
 - Code that takes a clock or a `now` parameter: pass a fixed time. App that reads the time through `package:clock`: set it with `withClock` or count from `clock.now()`, and do not use `DateTime.now()` in the test.
 - App that calls `DateTime.now()` directly: call it once in the test, store it, and compute the data from it, a few seconds away from the point where the result changes (5 minutes 10 seconds ago, not 5 minutes). `tester.pump` does not move this clock, and with a fixed date "5 minutes ago" becomes "1 year ago".
 
 **AT-18 · `block` · Independent tests that restore what they share ●●●**
 - No global variable that one test writes and another reads.
+- Each test starts empty and creates or seeds what it needs, in `setUp` or in its body. Mutable data created in `setUpAll` is shared: a test that deletes a row breaks the next one.
 - Whoever changes a plugin's `platform` instance, `HttpOverrides`, the screen size or temporary files restores them with `addTearDown` right next to the change. Cleaning up at the end of the body is not enough, because a failing test never gets there.
 - On-device tests may skip the cleanup when the run command gives each test a fresh process.
 - Exception: dispose `tester.ensureSemantics()` at the end of the body, because Flutter checks it before `addTearDown` callbacks run.
 
 **AT-19 · `block` · No real network ●●●**
 - Every request goes to a fake server. Never switch the network guard off.
+- Exception: a live test, one that needs the real server on purpose, such as comparing fixtures with the API or a few main journeys before a release. It has its own tag that the normal command skips, never blocks a merge, and follows the safety rules in [strategy.md](strategy.md). Without the tag it is a violation.
 - Check that the list of refused connections is empty in **one** place: the shared test setup or the harness. Checked file by file, some file will forget it. When there is no such place, report it once, not for every file.
 
 **AT-20 · `block` · No retries, longer timeouts or skips to hide a failure ●●●**
 - No `retry`. A longer timeout needs a measured reason.
 - A skipped test shows its reason when run, with a ticket or the name of the person who handles it; with neither, `should`. A bare `skip: true` is a violation. A project may also ask for a deadline.
-- The `skip` of `testWidgets` only takes true or false. Wrap the test in a `group` with `skip: 'reason'` so the reason shows when run.
+- The `skip` of `testWidgets` only takes true or false; a string there keeps the whole file from compiling. The `skip` of `blocTest` is a number of states to leave out, not a reason. For both, wrap the test in a `group` with `skip: 'reason'` so the reason shows when run.
+- A flaky test may be set aside (quarantine) only with a ticket, an owner and a deadline.
 - A test skipped because the app is wrong must fail under `--run-skipped`, at the exact point where the app is wrong.
 
 ## 5. Organized test code
@@ -183,7 +188,8 @@ The marks after each title show how well the rule is supported: ●●● two or
 ## 7. Devices and refactors
 
 **AT-30 · `should` · On-device tests only for what needs a device ●●●**
-- Permission dialogs, the real photo library, notifications, opening the app from a link. Do not repeat what a flow test already proves, except for a few tests of the most important journeys.
+- Permission dialogs, the real photo library, notifications, opening the app from a link in another app, the system ending the app in the background. How the app **reacts** to a link, to a refused permission or to going to the background needs no device.
+- The iOS simulator runs only debug builds, and an emulator shares the speed of the computer. Do not draw conclusions about speed or the release build from a debug run there; see [strategy.md](strategy.md). Do not repeat what a flow test already proves, except for a few tests of the most important journeys.
 
 **AT-31 · `should` · A refactor does not change expected results ●●**
 - Look at every `expect` that was edited or removed. Each has a reason: the behavior really changed (then it is not a refactor), or the old test was tied to internals (AT-05). Without a reason, raise to `block`.

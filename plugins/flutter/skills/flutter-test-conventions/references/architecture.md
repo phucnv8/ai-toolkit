@@ -17,8 +17,9 @@ does not cover.
 │   ├── flutter_test_config.dart      shared setup, run by Flutter itself
 │   ├── data/cart_repository_test.dart        <- same path as in lib/
 │   ├── ui/cart/cart_screen_test.dart         <- same path as in lib/
-│   ├── ui/cart/goldens/                      golden images, next to the test
+│   ├── ui/widgets/goldens/                   golden images, next to the test
 │   ├── flows/remove_from_cart_flow_test.dart journeys across screens
+│   ├── live/cart_contract_test.dart          calls the real server, skipped by default
 │   └── testing/fake_server_test.dart         tests of the shared tools
 ├── testing/                          shared tools, no _test.dart files
 │   ├── app.dart                      show a screen, start the app, wait helpers
@@ -27,13 +28,16 @@ does not cover.
 │   ├── fixtures/                     sample data
 │   └── robots/                       one robot per screen
 ├── integration_test/                 runs on a phone or simulator
+│   └── perf/                         measurements, on a real phone only
 ├── patrol_test/                      same, when the test must touch the system UI
+├── test_driver/                      saves the numbers of `integration_test/perf/`
 └── dart_test.yaml                    declares the tags
 ```
 
 ## Where does a test go
 
-Answer in order and stop at the first "yes":
+A comparison with the real server goes in `test/live/`, a measurement of speed in
+`integration_test/perf/`. For everything else, answer in order and stop at the first "yes":
 
 | Question | Folder | File name |
 |---|---|---|
@@ -125,6 +129,7 @@ When an opening is missing, report it and change the app separately from the tes
 | Same path as `lib/` | No official page requires it. Test files at the exact path, counted on 2026-12-31: [Compass](https://github.com/flutter/samples/tree/main/compass_app/app) 19/25, [flutter_todos](https://github.com/felangel/bloc/tree/master/examples/flutter_todos) 18/19, [News Toolkit](https://github.com/flutter/news_toolkit) 97/100 | ●●● |
 | `testing/` at the package root | Done by Compass, the official sample app. Bloc and VGV use `test/helpers/` | ●● |
 | `test/flows/` | No source names this folder. Chosen because a journey belongs to no single file in `lib/` | ● |
+| `test/live/` | No source names this folder. A folder of its own can have its own `flutter_test_config.dart`, without the network guard | ● |
 | `patrol_test/` | [Default of Patrol since version 4](https://patrol.leancode.co/documentation) | ●●● |
 | Real → fake → mock | [Google](https://abseil.io/resources/swe-book/html/ch13.html), [Android](https://developer.android.com/training/testing/fundamentals/test-doubles), [Flutter](https://docs.flutter.dev/app-architecture/recommendations) | ●●● |
 | A screen is tested with its real state class | [Flutter](https://docs.flutter.dev/app-architecture/case-study/testing). VGV mocks the state class | ●● |

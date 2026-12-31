@@ -108,6 +108,9 @@ tags:
   golden:
 ```
 
+Tests that call a real server get a tag of their own, see section 3 of
+[special-tests.md](special-tests.md).
+
 ## Step 2. Fakes and sample data
 
 A hand-written fake works like the real class and has a switch to make it fail:
@@ -554,4 +557,4 @@ void main() {
 | While writing | `flutter test <file>` |
 | Every change, on CI | `flutter test --test-randomize-ordering-seed random --exclude-tags golden` |
 | Goldens | `flutter test --tags golden`, always on the same kind of machine. Fonts and drawing differ between systems |
-| Before a release, or every night | `flutter test integration_test -d <device>` |
+| Before a release, or every night | `flutter test integration_test -d <device>`; add `--exclude-tags perf` when there are measurements in `integration_test/perf/` |

@@ -6,6 +6,9 @@ tools (`FakeServer`, `pumpScreen`, robots...) are in [test-harness.md](test-harn
 The examples are from a cart app named `shop`. Replace `CartRepository` and `CartScreen`
 with classes of the project and keep the shape.
 
+A database, accessibility, time zones, a lost connection, links, permissions, secrets,
+performance or a comparison with the real API: [special-tests.md](special-tests.md).
+
 Every test has the same shape, with a blank line between the parts:
 
 ```text
@@ -26,16 +29,16 @@ import 'package:shop/domain/offer.dart';
 
 void main() {
   group('Offer', () {
-    final offer = Offer(endsAt: DateTime(2026, 3, 1, 12));
+    final offer = Offer(endsAt: DateTime.utc(2026, 3, 1, 12));
 
     test('is active one second before it ends', () {
-      withClock(Clock.fixed(DateTime(2026, 3, 1, 11, 59, 59)), () {
+      withClock(Clock.fixed(DateTime.utc(2026, 3, 1, 11, 59, 59)), () {
         expect(offer.isActive, isTrue);
       });
     });
 
     test('is over at the moment it ends', () {
-      withClock(Clock.fixed(DateTime(2026, 3, 1, 12)), () {
+      withClock(Clock.fixed(DateTime.utc(2026, 3, 1, 12)), () {
         expect(offer.isActive, isFalse);
       });
     });
@@ -258,29 +261,33 @@ testWidgets('tapping Save twice while the server is busy sends once', (
 
 ## 5. A golden test
 
-Only for a screen that is stable and must look exactly right. One image per state:
+For a small widget used in many places: a button, a badge, a card. An image of a whole
+screen changes with every small edit, and people stop looking at it. One image per state:
 
 ```dart
-// test/ui/cart/cart_screen_golden_test.dart
+// test/ui/widgets/price_tag_golden_test.dart
 @Tags(['golden'])
 library;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shop/ui/cart/cart_screen.dart';
+import 'package:shop/ui/widgets/price_tag.dart';
 
 import '../../../testing/app.dart';
-import '../../../testing/fakes/fake_cart_repository.dart';
-import '../../../testing/fixtures/cart.dart';
 
 void main() {
-  testWidgets('cart with two items', (tester) async {
-    final items = [cartItem(id: 'a'), cartItem(id: 'b', name: 'Cake')];
-    await tester.pumpScreen(CartScreen(repository: FakeCartRepository(items)));
-    await tester.pump();
+  testWidgets('price tag of an item on sale', (tester) async {
+    tester.view
+      ..physicalSize = const Size(200, 100)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpScreen(
+      const Center(child: PriceTag(price: 12500, onSale: true)),
+    );
 
     await expectLater(
-      find.byType(CartScreen),
-      matchesGoldenFile('goldens/cart_two_items.png'),
+      find.byType(PriceTag),
+      matchesGoldenFile('goldens/price_tag_on_sale.png'),
     );
   });
 }
@@ -288,6 +295,12 @@ void main() {
 
 Create the image with `flutter test --update-goldens --tags golden`, then **open it and
 look** before committing. By default text is drawn as boxes; that is normal.
+
+- Make and compare the images on the same operating system and Flutter version, because
+  text is [drawn differently](https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html). When developers and CI differ, agree on one of them first.
+- Fix everything that changes the image: size, theme, language, data, time, animation.
+- A red golden is a question, not a reason to run `--update-goldens`. A changed image is
+  reviewed like code: open the old one and the new one.
 
 ## 6. A flow test
 
@@ -400,7 +413,8 @@ void main() {
 ```
 
 Write one only when a flow test cannot prove the behavior (AT-30), plus a few for the most
-important journeys. To touch the system UI, use Patrol:
+important journeys. To touch the system UI, use Patrol. It needs the package, its command-line tool
+and a change in the Android and iOS projects; follow [its setup](https://patrol.leancode.co/documentation) first:
 
 ```dart
 // patrol_test/remove_from_cart_test.dart

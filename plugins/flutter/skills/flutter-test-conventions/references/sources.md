@@ -13,6 +13,9 @@ Pages read between 2026-12-28 and 2026-12-31. Rules marked ● in [rules.md](rul
 | [Effective Patrol](https://patrol.leancode.co/effective-patrol) | 11, 13, 22, 23 |
 | [Playwright best practices](https://playwright.dev/docs/best-practices) | 05, 16, 18, 19, 23 |
 | [DORA test automation](https://dora.dev/capabilities/test-automation/) | 03, 20 |
+| Flutter: [accessibility](https://docs.flutter.dev/ui/accessibility/accessibility-testing), [measuring performance](https://docs.flutter.dev/perf/ui-performance), [profiling with an integration test](https://docs.flutter.dev/cookbook/testing/integration/profiling), [plugins in tests](https://docs.flutter.dev/testing/plugins-in-tests), [build modes](https://docs.flutter.dev/testing/build-modes) | 25, 30, special tests |
+| Drift: [testing](https://drift.simonbinder.eu/testing/), [migration tests](https://drift.simonbinder.eu/migrations/tests/); Android: [migrating a Room database](https://developer.android.com/training/data-storage/room/migrating-db-versions) | 02, 18, special tests |
+| ISTQB [Mobile Application Testing](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB-CT-MAT_Syllabus_v1.0_2019.pdf), [OWASP MASVS](https://mas.owasp.org/MASVS/) | Special tests, strategy |
 | [Betterment, fake HTTP in Flutter](https://www.betterment.com/engineering/end-to-end-ish-tests-using-fake-http-in-flutter) | 21, 25, 26 |
 
 ## Where the sources disagree
@@ -26,4 +29,4 @@ Pages read between 2026-12-28 and 2026-12-31. Rules marked ● in [rules.md](rul
 | A screen with its real state class or a mocked one | Flutter: real. VGV: mocked | Real |
 | Ratio of test sizes | Google: about 80/15/5, called very rough. Fowler: do not be rigid | No number |
 
-The basis for the folder layout is at the end of [architecture.md](architecture.md).
+The basis for the folder layout is at the end of [architecture.md](architecture.md); [strategy.md](strategy.md) links its sources in the text.

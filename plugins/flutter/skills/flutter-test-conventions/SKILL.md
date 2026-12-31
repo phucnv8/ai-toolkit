@@ -1,6 +1,6 @@
 ---
 name: flutter-test-conventions
-description: Flutter test conventions (rules AT-01 to AT-31) for unit, widget, flow and on-device tests, robots, fakes and fixtures, plus the folder layout that says where each test belongs. Use when writing, editing or reviewing files under test/, testing/, integration_test/ or patrol_test/, or when asked where a test should go.
+description: Flutter test conventions (rules AT-01 to AT-31) for unit, widget, flow and on-device tests, robots, fakes and fixtures, plus the folder layout that says where each test belongs. Use when writing, editing or reviewing files under test/, testing/, integration_test/ or patrol_test/, or when asked where a test should go, whether it may call a real server, whether a simulator is enough, or when it should run.
 ---
 
 # Flutter test conventions
@@ -10,6 +10,8 @@ A test earns its place when it goes red if the app breaks, stays green if the ap
 Each rule has a level: `block` (fix before merging), `should` (fix, or write down why not), `nit` (optional). How to judge a rule, its exceptions and examples are in [references/rules.md](references/rules.md); read the entry before reporting a violation.
 
 Where a test file goes, and what stays real or is faked for each part of the app: [references/architecture.md](references/architecture.md).
+
+Real server or fake, simulator or phone, what to run when, flaky tests, coverage: [references/strategy.md](references/strategy.md).
 
 If the project has its own test skill that extends these rules, read that too. It may add or tighten rules and gives the real names of the project's harness. See [references/project-layer.md](references/project-layer.md) to create one.
 

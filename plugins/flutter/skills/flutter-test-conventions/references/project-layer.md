@@ -18,6 +18,8 @@ Create `.claude/skills/<project>-test-conventions/SKILL.md` in the project. Star
 | What does a case ID look like? Where is the list of test cases? | 09, 11 |
 | How is a test skipped here? | 20 |
 | Which severity names does the team use? | all |
+| Which kinds of test has the project decided not to do yet, and why? | [strategy.md](strategy.md) section 8 |
+| May a test call a real server? Which accounts and addresses? | 19 |
 | Which commands run the tests and the code generation? | review |
 | Which work belongs to other skills of the project? | all |
 
