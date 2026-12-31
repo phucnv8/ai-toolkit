@@ -45,7 +45,7 @@ PATTERNS = [
      "ignore the pause inside a wait helper with a timeout"),
     ("AT-15", r"\bwait:\s", {"unit", "widget"}, "blocTest waits in real time: should"),
     ("AT-16", r"\bpumpAndSettle\(", DART, "fails on an endless animation"),
-    ("AT-17", r"\bDateTime\.now\(\)|\bRandom\(", DART, "still green next year?"),
+    ("AT-17", r"\bDateTime\.now\(\)|\bRandom\(", DART | {"fixture"}, "still green next year?"),
     ("AT-17", r"(?i)(expir|deadline|endAt|end_at)\w*['\"]?\s*:\s*['\"]20\d\d", DART | {"fixture"},
      "is this fixed date far enough away?"),
     ("AT-18", r"\.(platform|instance|global)\s*=[^=]", DART, "look for addTearDown next to it"),
@@ -62,10 +62,10 @@ NEGATIVE = re.compile(r"\bfindsNothing\b|\bisEmpty\b|\bverifyNever\(|expect:\s*\
 
 
 # Kind by path; the first match wins and None ignores the file.
-TEST_DIR = r"(^|/)(test|integration_test|patrol_test)/"
+TEST_DIR = r"(^|/)(test|testing|integration_test|patrol_test)/"
 KINDS: list[tuple[str | None, str]] = [
     (None, r"\.(g|freezed|mocks)\.dart$"),
-    ("fixture", TEST_DIR + r"(.*/)?(fixtures?|test_data|testdata)/.*\.json$"),
+    ("fixture", TEST_DIR + r"(.*/)?(fixtures?|test_data|testdata)/.*(\.json|(?<!_test)\.dart)$"),
     (None, r"(?<!\.dart)$"),
     ("robot", TEST_DIR + r"(.*/)?robots?/(?!.*_test\.dart$)"),
     ("robot", TEST_DIR + r".*_robot\.dart$"),
@@ -215,13 +215,14 @@ def main() -> None:
     if not files:
         print("No test files in this range.")
         return
-    total = 0
+    total, quiet = 0, []
     for path, (text, lines) in sorted(files.items()):
         kind = classify(path, text, config)
         hits = scan(kind, lines, config)
         total += len(hits)
         if kind == "fixture" and not hits:
-            continue  # many files; print only those with a line to look at
+            quiet.append(path)
+            continue
         print(f"\n{path}  [{kind}]  rules: {RULES[kind]}")
         for rule, number, note, code in hits:
             if rule != "AT-07":
@@ -230,6 +231,10 @@ def main() -> None:
             print(f"  AT-07  lines {', '.join(negatives)}\n         -> what definite point comes before these checks?")
         if cases is not None and kind in TESTS:
             print_cases(lines, cases, config)
+    if quiet:
+        print(f"\nFixtures with nothing found, still to be judged by rules {RULES['fixture']}:")
+        for path in quiet:
+            print(f"  {path}")
     print(f"\n{len(files)} files, {total} lines to look at. Most rules cannot be scanned: read every test, starting with AT-04.")
 
 

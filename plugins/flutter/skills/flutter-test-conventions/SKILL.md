@@ -1,6 +1,6 @@
 ---
 name: flutter-test-conventions
-description: Flutter test conventions (rules AT-01 to AT-31) for unit, widget, flow and on-device tests, robots, fakes and fixtures, so that a test fails when the app breaks and stays stable otherwise. Use when writing, editing or reviewing files under test/, integration_test/ or patrol_test/.
+description: Flutter test conventions (rules AT-01 to AT-31) for unit, widget, flow and on-device tests, robots, fakes and fixtures, plus the folder layout that says where each test belongs. Use when writing, editing or reviewing files under test/, testing/, integration_test/ or patrol_test/, or when asked where a test should go.
 ---
 
 # Flutter test conventions
@@ -8,6 +8,8 @@ description: Flutter test conventions (rules AT-01 to AT-31) for unit, widget, f
 A test earns its place when it goes red if the app breaks, stays green if the app is right, and gives the same answer on every run. The question to ask of every test: **if the behavior in its name were removed from the app, which `expect` would fail?**
 
 Each rule has a level: `block` (fix before merging), `should` (fix, or write down why not), `nit` (optional). How to judge a rule, its exceptions and examples are in [references/rules.md](references/rules.md); read the entry before reporting a violation.
+
+Where a test file goes, and what stays real or is faked for each part of the app: [references/architecture.md](references/architecture.md).
 
 If the project has its own test skill that extends these rules, read that too. It may add or tighten rules and gives the real names of the project's harness. See [references/project-layer.md](references/project-layer.md) to create one.
 
@@ -65,8 +67,8 @@ If the project has its own test skill that extends these rules, read that too. I
 | Flow test | `test/flows/` | 01-26, 29, 31; add 27 when the test builds server responses itself |
 | On-device test | `integration_test/`, `patrol_test/` | as flow test, plus 30 |
 | Robot | `robots/`, `*_robot.dart` | 08, 13, 15, 16, 21-24, 29; add 28 when it calculates something |
-| Harness, fakes, helpers | other files in test folders | 14, 15, 17-19, 26-29 |
-| Fixture | `test/fixtures/**.json` | 17, 27, 29 |
+| Harness, fakes, helpers | `testing/`, other files in test folders | 14, 15, 17-19, 26-29 |
+| Fixture | `fixtures/**` | 17, 27, 29 |
 
 Never change app code only to make a test pass. When the app differs from the requirement, keep the test true to the requirement, skip it as AT-20 describes and report the difference.
 

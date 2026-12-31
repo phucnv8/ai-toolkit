@@ -23,4 +23,6 @@ cd <temp-dir> && flutter pub get   # then the project's code generation, if any
 | Shows a chart, card or image | Replace the drawing with an empty box |
 | Right place, right order | Swap two blocks |
 
+Tests that are not committed yet are missing from the new worktree: copy them there, or copy the whole project folder (without `build/`) instead of using `git worktree`.
+
 If the test stays green, it violates AT-04, provided the break is really visible: temporarily add a correct check and see that one fail. A compile error does not count as a failure; try again.

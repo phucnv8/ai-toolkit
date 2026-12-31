@@ -1,6 +1,6 @@
 # Sources of the test rules
 
-Pages read on 2026-12-28. Rules marked ● in [rules.md](rules.md) are inference or experience, not a statement of a source.
+Pages read between 2026-12-28 and 2026-12-31. Rules marked ● in [rules.md](rules.md) are inference or experience, not a statement of a source.
 
 | Source | Rules |
 |---|---|
@@ -8,6 +8,7 @@ Pages read on 2026-12-28. Rules marked ● in [rules.md](rules.md) are inference
 | ISTQB [Test Automation Engineering v2.0](https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTAL-TAE_Syllabus_v2.0.pdf), [Foundation Level v4.0](https://istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) | 01, 04, 07, 11, 13, 14, 17, 21, 22, 27-29 |
 | Martin Fowler: [Non-determinism](https://martinfowler.com/articles/nonDeterminism.html), [Page Object](https://martinfowler.com/bliki/PageObject.html), [Contract Test](https://martinfowler.com/bliki/ContractTest.html) | 15-22, 24, 27 |
 | Flutter: [Testing overview](https://docs.flutter.dev/testing/overview), [tap](https://api.flutter.dev/flutter/flutter_test/WidgetController/tap.html), [pumpAndSettle](https://api.flutter.dev/flutter/flutter_test/WidgetTester/pumpAndSettle.html) | 01, 08, 16, 30 |
+| Flutter: [flutter_test_config.dart](https://api.flutter.dev/flutter/flutter_test/), [hitTestWarningShouldBeFatal](https://api.flutter.dev/flutter/flutter_test/WidgetController/hitTestWarningShouldBeFatal.html) | 08, 19 |
 | Android: [What to test](https://developer.android.com/training/testing/fundamentals/what-to-test), [Big test stability](https://developer.android.com/training/testing/instrumented-tests/stability) | 01, 02, 15, 16, 30 |
 | [Effective Patrol](https://patrol.leancode.co/effective-patrol) | 11, 13, 22, 23 |
 | [Playwright best practices](https://playwright.dev/docs/best-practices) | 05, 16, 18, 19, 23 |
@@ -21,4 +22,8 @@ Pages read on 2026-12-28. Rules marked ● in [rules.md](rules.md) are inference
 | Find by key or by text | Patrol: key. Playwright: what the user sees | Key first, because wording changes often |
 | `expect` inside a robot | Fowler: better not, and says it is debated | Avoid, level `nit` |
 | Rerunning a failed test | Android: acceptable for big tests, still fix them. Google: it only delays finding the cause | Not allowed |
+| Hand-written fakes or mocks | Google, Android, Flutter: fakes. VGV, Bloc: mocks | Fakes first. A project that uses mocks consistently keeps them |
+| A screen with its real state class or a mocked one | Flutter: real. VGV: mocked | Real |
 | Ratio of test sizes | Google: about 80/15/5, called very rough. Fowler: do not be rigid | No number |
+
+The basis for the folder layout is at the end of [architecture.md](architecture.md).

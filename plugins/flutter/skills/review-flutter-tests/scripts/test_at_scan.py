@@ -1,12 +1,15 @@
 """Run: python3 -m unittest discover -s plugins/flutter/skills/review-flutter-tests/scripts"""
+import contextlib
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from at_scan import RULES, Config, added_lines, case_keys, classify, scan  # noqa: E402
+from at_scan import RULES, Config, added_lines, case_keys, classify, main, scan  # noqa: E402
 
 
 def rules(kind, line):
@@ -27,6 +30,11 @@ class ClassifyTest(unittest.TestCase):
             "test/robots/cart_robot_test.dart": "unit",
             "test/helpers/pump_app.dart": "support",
             "test/fixtures/cart/a.json": "fixture",
+            "testing/app.dart": "support",
+            "testing/robots/cart_robot.dart": "robot",
+            "testing/fixtures/cart.dart": "fixture",
+            "test/fixtures/cart_test.dart": "unit",
+            "test/testing/fake_server_test.dart": "unit",
             "test/mocks.mocks.dart": None,
             "test/goldens/a.png": None,
             "lib/src/a.dart": None,
@@ -134,6 +142,18 @@ class DiffTest(unittest.TestCase):
             added_lines(diff),
             {"a_test.dart": [(3, "new 3"), (4, "++ b/not_a_header"), (11, "new 11")]},
         )
+
+
+class OutputTest(unittest.TestCase):
+    def test_a_fixture_without_hits_is_still_listed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder, "testing/fixtures/cart.dart")
+            fixture.parent.mkdir(parents=True)
+            fixture.write_text("const cart = '{}';\n", encoding="utf-8")
+            with mock.patch("sys.argv", ["at_scan.py", "--paths", folder]):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    main()
+        self.assertIn("testing/fixtures/cart.dart", out.getvalue())
 
 
 if __name__ == "__main__":

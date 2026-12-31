@@ -55,6 +55,7 @@ The marks after each title show how well the rule is supported: ●●● two or
   |---|---|
   | No request is sent | Close the app, then check the exact method and path |
   | No screen or message appears | Wait for a sign that the action was handled; without one, `pump` past the longest delay and state the number |
+  | Still on the same screen | `pump` 1 second so the page transition ends; right away, a closing screen is still in the tree |
   | A state class does nothing | Move fake time past the timers of that class |
 
 - Second, the finder used with `findsNothing` must match that element somewhere else in the suite. With a mistyped key, `findsNothing` always holds.
@@ -62,9 +63,9 @@ The marks after each title show how well the rule is supported: ●●● two or
 - Check the screen before closing the app. Afterwards `findsNothing` always holds.
 
 **AT-08 · `block` · Never let a tap miss while the test stays green ●●**
-- When a button is covered, Flutter only prints a warning and carries on.
+- When a button is covered, Flutter only prints a warning and carries on. Set `WidgetController.hitTestWarningShouldBeFatal = true` once in `flutter_test_config.dart` and a missed tap fails the test.
 - `warnIfMissed: false` only when the target is meant not to react, with a comment above it saying why.
-- `tapAt(offset)` only when the position is what is being tested: tapping outside to dismiss, tapping twice very quickly.
+- `tapAt(offset)` only when the position is what is being tested: tapping outside to dismiss, a second tap where the button has just disappeared.
 
 **AT-09 · `should` · Write expected values literally, from the requirement ●●**
 - Wrong: `expect(text, formatPrice(12500))`. Right: `expect(text, '12.500')`.
@@ -120,11 +121,13 @@ The marks after each title show how well the rule is supported: ●●● two or
 - Exception: dispose `tester.ensureSemantics()` at the end of the body, because Flutter checks it before `addTearDown` callbacks run.
 
 **AT-19 · `block` · No real network ●●●**
-- Every request goes to a fake server. Never switch the network guard off. If the guard only records attempts, the test itself checks that the list is empty.
+- Every request goes to a fake server. Never switch the network guard off.
+- Check that the list of refused connections is empty in **one** place: the shared test setup or the harness. Checked file by file, some file will forget it. When there is no such place, report it once, not for every file.
 
 **AT-20 · `block` · No retries, longer timeouts or skips to hide a failure ●●●**
 - No `retry`. A longer timeout needs a measured reason.
-- A skipped test shows its reason when run, with a ticket and a deadline. A bare `skip: true` is a violation. No ticket and no named owner is a `should`.
+- A skipped test shows its reason when run, with a ticket and a deadline. A bare `skip: true` is a violation. Without a ticket, name the person who handles it; with neither, `should`.
+- The `skip` of `testWidgets` only takes true or false. Wrap the test in a `group` with `skip: 'reason'` so the reason shows when run.
 - A test skipped because the app is wrong must fail under `--run-skipped`, at the exact point where the app is wrong.
 
 ## 5. Organized test code
@@ -167,7 +170,7 @@ The marks after each title show how well the rule is supported: ●●● two or
 - Keep the real **shape** of a value when the app branches on it. If the app tells an ID from a username by the UUID format, a fake ID such as `user-1` sends it down the wrong branch.
 
 **AT-28 · `block` · Shared test code has its own tests ●●●**
-- Applies to the boot harness, driver, fake server, network guard, scripts and robots that calculate something. Not to robots that only forward actions, or a fake server private to one group of tests that only returns fixtures.
+- Applies to the boot harness, wait helpers, driver, fake server, network guard, scripts, robots that calculate something and fakes with rules of their own (filtering, sorting, paging). Not to fakes that only store and return data, robots that only forward actions, or a fake server private to one group of tests that only returns fixtures.
 - A change to the behavior of shared test code comes with a test, and the common test command runs that test.
 
 **AT-29 · `block` · No secrets and no real people's data ●●**
