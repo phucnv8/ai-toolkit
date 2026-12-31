@@ -29,6 +29,7 @@ description: Flutter conventions for widgets, build performance, async-gap safet
 - Widget-test behavior with `testWidgets`, finding by text, type or `Key`, and `pumpAndSettle` only when animations are expected.
 - Use golden tests sparingly for stable, design-critical widgets.
 - Follow the `dart-testing` skill for non-widget logic.
+- Follow `flutter-test-conventions` for the full set of test rules.
 
 ## Before finishing
 - Run `dart format`, `flutter analyze` and `flutter test`.
