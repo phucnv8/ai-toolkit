@@ -32,11 +32,6 @@
       "name": "flutter",
       "source": "./plugins/flutter",
       "description": "Flutter conventions and workflows (depends on dart)"
-    },
-    {
-      "name": "stockbook",
-      "source": "./plugins/stockbook",
-      "description": "StockBook app only: test names, folders and commands (depends on flutter)"
     }
   ]
 }
