@@ -1,0 +1,11 @@
+[
+  {"query": "Review the test code of MR 485 and tell me whether the tests catch real bugs", "should_trigger": true},
+  {"query": "Write an automated test for sending a comment while offline", "should_trigger": true},
+  {"query": "Where should flow.finish() go in this flow test", "should_trigger": true},
+  {"query": "How should the robot for the post detail screen be organized", "should_trigger": true},
+  {"query": "Which folder does a test for a new repository in modules/post go in", "should_trigger": true},
+  {"query": "List the US13 case_keys that have no test yet", "should_trigger": false},
+  {"query": "Build the RTM for US07", "should_trigger": false},
+  {"query": "Update the golden of PrimaryButton", "should_trigger": false},
+  {"query": "Review the code of the login screen", "should_trigger": false}
+]

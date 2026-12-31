@@ -1,10 +1,12 @@
 # Add a project layer
 
-The rules here name no project, folder or helper. When a project has its own harness, folders or case IDs, put those in a skill inside that project, not in this plugin.
+The rules here name no project, folder or helper. When a project has its own harness, folders or case IDs, put those in a separate project skill, not in these ones.
 
 ## 1. Create the project skill
 
-Create `.claude/skills/<project>-test-conventions/SKILL.md` in the project. Start it with "Read `/flutter:flutter-test-conventions` first; this file only adds what is specific to this project." Then answer the questions that apply:
+The project can use the shared skills in two ways: install the `flutter` plugin, or copy the three skill folders into `.claude/skills/` when the whole team must have them without a plugin. Copy them unchanged, so that `diff -r` shows when a copy is behind.
+
+Create `.claude/skills/<project>-test-conventions/SKILL.md` in the project. Start it with "Read `flutter-test-conventions` first; this file only adds what is specific to this project." Then answer the questions that apply:
 
 | Question | Rules |
 |---|---|
@@ -21,7 +23,7 @@ Create `.claude/skills/<project>-test-conventions/SKILL.md` in the project. Star
 
 **What belongs in the project skill.** Ask of every sentence: would it also be true in another Flutter project? If yes, it belongs in the shared rules, so propose the change there. If no, because it names a class, folder, command, ID format or a decision of this team, it belongs here.
 
-Refer to a rule by its ID and do not renumber. A project may add or tighten rules; loosening one needs a written reason. Do not copy the shared rules into the project.
+Refer to a rule by its ID and do not renumber. A project may add or tighten rules; loosening one needs a written reason. Do not repeat the shared rules in the project skill.
 
 ## 2. Configure the scan script, when folders differ
 
@@ -54,7 +56,7 @@ Kinds: `unit`, `widget`, `flow`, `device`, `robot`, `support`, `fixture`.
 
 ## 3. Load the skills when a test file is opened, if wanted
 
-A plugin cannot ship files for `.claude/rules/`, so add one to the project. Keep it to a pointer and the few project points that are easy to miss:
+A plugin cannot ship files for `.claude/rules/`, so add one to the project yourself. Keep it to a pointer and the few project points that are easy to miss:
 
 ```markdown
 ---
@@ -64,7 +66,7 @@ paths:
 ---
 
 Before writing, editing or reviewing a test, load the skills
-`flutter:flutter-test-conventions` and `<project>-test-conventions`.
+`flutter-test-conventions` and `<project>-test-conventions`.
 ```
 
 ## 4. Check the setup

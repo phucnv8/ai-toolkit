@@ -12,6 +12,7 @@ A Claude Code plugin marketplace holding my personal rules and skills. One repo,
 | `ts-core` | TypeScript conventions, type-error fixing | none |
 | `dart` | Dart conventions, testing | none |
 | `flutter` | Flutter conventions, feature scaffolding, test rules, test writing and review | `dart` |
+| `stockbook` | One project only: StockBook test names, folders, case IDs and commands | `flutter`, `dart` |
 
 `ts-core` is deliberately separate: install it next to `frontend`/`react`/`nextjs` for TypeScript projects, or alone for Node and libraries.
 
@@ -57,6 +58,8 @@ Once the repo stabilizes, add `version` to a plugin's `plugin.json` and bump it 
 
 Plugins do not load a `CLAUDE.md` or `.claude/rules/` files. Rules are therefore written as `*-conventions` skills. Anything that must hold on every edit (formatting, lint) should be a hook or a project lint config rather than text. Keep a few always-on lines (build/test commands, architecture) in each project's own `CLAUDE.md`.
 
+Path-scoped rule files are kept in `templates/project-rules/`; copy the one you need into the project's `.claude/rules/`.
+
 ## Adding a skill
 
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md` with `name` and a `description` that says what it does and when to use it (put the key use case first).
@@ -64,6 +67,8 @@ Plugins do not load a `CLAUDE.md` or `.claude/rules/` files. Rules are therefore
 3. Run `bash scripts/validate.sh`.
 
 Do not copy a skill into several plugins; place it in a shared lower layer instead.
+
+What is true for one project only goes in a plugin named after that project, such as `stockbook`, never in a shared plugin.
 
 ## Local testing
 
