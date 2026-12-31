@@ -17,6 +17,9 @@ Create `.claude/skills/<project>-test-conventions/SKILL.md` in the project. Star
 | How is a test skipped here? | 20 |
 | Which severity names does the team use? | all |
 | Which commands run the tests and the code generation? | review |
+| Which work belongs to other skills of the project? | all |
+
+**What belongs in the project skill.** Ask of every sentence: would it also be true in another Flutter project? If yes, it belongs in the shared rules, so propose the change there. If no, because it names a class, folder, command, ID format or a decision of this team, it belongs here.
 
 Refer to a rule by its ID and do not renumber. A project may add or tighten rules; loosening one needs a written reason. Do not copy the shared rules into the project.
 
@@ -33,8 +36,8 @@ Refer to a rule by its ID and do not renumber. A project may add or tighten rule
   "patterns": [
     ["AT-29", "@corp\\.example\\b", ["unit", "widget", "flow", "fixture"], "real person's data?"]
   ],
-  "case_key": "TC-[0-9]+",
-  "case_key_column": "id",
+  "case_id": "TC-[0-9]+",
+  "case_id_column": "id",
   "case_columns": ["steps", "expected"]
 }
 ```
@@ -43,13 +46,28 @@ Refer to a rule by its ID and do not renumber. A project may add or tighten rule
 |---|---|
 | `kinds` | Pairs of [kind, path pattern], tried before the defaults; the first match wins. `null` ignores the file |
 | `patterns` | Extra lines to look for: [rule, pattern, kinds, note] |
-| `case_key` | Pattern of the case ID at the start of a test name. Needed for `--cases` |
-| `case_key_column` | Column of the CSV file that holds the case ID |
+| `case_id` | Pattern of the case ID at the start of a test name. Needed for `--cases` |
+| `case_id_column` | Column of the CSV file that holds the case ID |
 | `case_columns` | Columns to print for comparison |
 
 Kinds: `unit`, `widget`, `flow`, `device`, `robot`, `support`, `fixture`.
 
-## 3. Check the setup
+## 3. Load the skills when a test file is opened, if wanted
+
+A plugin cannot ship files for `.claude/rules/`, so add one to the project. Keep it to a pointer and the few project points that are easy to miss:
+
+```markdown
+---
+paths:
+  - "test/**"
+  - "integration_test/**"
+---
+
+Before writing, editing or reviewing a test, load the skills
+`flutter:flutter-test-conventions` and `<project>-test-conventions`.
+```
+
+## 4. Check the setup
 
 - Run the script on an old change and look for files with the wrong kind.
 - Judge one test known to be good and one known to be weak.

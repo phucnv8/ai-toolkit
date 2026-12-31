@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from at_scan import RULES, Config, added_lines, case_keys, classify, main, scan  # noqa: E402
+from at_scan import RULES, Config, added_lines, case_ids, classify, main, scan  # noqa: E402
 
 
 def rules(kind, line):
@@ -64,7 +64,8 @@ class ScanTest(unittest.TestCase):
             ("support", "FilePicker.platform = Fake();", ["AT-18"]),
             ("robot", "expect(x, 1);", ["AT-24"]),
             ("fixture", '"expiryDate": "2026-12-31",', ["AT-17"]),
-            ("fixture", '"email": "a.nguyen@gmail.com"', ["AT-29"]),
+            ("fixture", '"email": "jane.doe@gmail.com"', ["AT-29"]),
+            ("fixture", '"email": "jane.doe@mail.corp.com"', ["AT-29"]),
         ]
         for kind, line, expected in cases:
             with self.subTest(line):
@@ -78,21 +79,22 @@ class ScanTest(unittest.TestCase):
             ("unit", "skip: 2,"),
             ("widget", "await tester.tap(x);"),
             ("fixture", '"email": "tester@example.com"'),
+            ("fixture", '"email": "tester@mail.example.com"'),
         ]
         for kind, line in cases:
             with self.subTest(line):
                 self.assertEqual(rules(kind, line), [])
 
 
-class CaseKeyTest(unittest.TestCase):
-    def test_reads_every_leading_key_once(self):
+class CaseIdTest(unittest.TestCase):
+    def test_reads_every_leading_id_once(self):
         lines = [
-            (3, "  testWidgets('TC-7#3 a reply quotes', (t) async {"),
-            (9, "    'TC-1 TC-2 two cases',"),
-            (12, "  skip: 'TC-7#3: app differs [ticket: AB-1]',"),
-            (15, "  test('plain name for TC-9', () {});"),
+            (3, "  testWidgets('CART-7 removing an item empties the cart', (t) async {"),
+            (9, "    'CART-1 CART-2 two cases',"),
+            (12, "  skip: 'CART-7: the app keeps the item, see SHOP-12',"),
+            (15, "  test('plain name for CART-9', () {});"),
         ]
-        self.assertEqual(case_keys(lines, r"TC-\d+(#\d+)?"), [(3, "TC-7#3"), (9, "TC-1"), (9, "TC-2")])
+        self.assertEqual(case_ids(lines, r"CART-\d+"), [(3, "CART-7"), (9, "CART-1"), (9, "CART-2")])
 
 
 class ConfigTest(unittest.TestCase):

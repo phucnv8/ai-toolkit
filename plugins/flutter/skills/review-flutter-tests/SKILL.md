@@ -19,7 +19,7 @@ Review only new or changed lines; list older problems separately. Do not edit fi
 
    | Level | Rule | File and line | What goes wrong | Fix | Evidence |
    |---|---|---|---|---|---|
-   | `should` | AT-07 | `x_flow_test.dart:219` | The app sends the report one second late and the test stays green | Close the app before counting requests | Run |
+   | `should` | AT-07 | `x_flow_test.dart:219` | The app sends the order one second late and the test stays green | Close the app before counting requests | Run |
 
 Leave out a finding when you cannot name a concrete way it fails, when no rule covers it (apart from tests that do not compile or run), or when the line was not changed. Collect project-wide matters (CI, comparing fixtures with the real server) in one closing line. If the change is too large to read in full, say which files you read; start with writes, sign-in and "nothing happens" checks.
 

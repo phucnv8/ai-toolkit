@@ -176,7 +176,7 @@ import 'package:http/testing.dart';
 typedef Respond = FutureOr<http.Response> Function(http.Request request);
 
 /// A JSON answer. Without the charset, `http.Response` refuses any character
-/// outside Latin-1, such as "đ" or an emoji.
+/// outside Latin-1, such as "抹" or an emoji.
 http.Response jsonResponse(String body, {int status = 200}) => http.Response(
   body,
   status,
@@ -227,7 +227,7 @@ class FakeServer {
 
 - An unknown route or another host fails the test, even when the app swallows the error
   (AT-26).
-- Always answer with `jsonResponse`. `http.Response('Trà đá', 200)` throws, because its
+- Always answer with `jsonResponse`. `http.Response('Matcha 抹茶', 200)` throws, because its
   default allows Latin-1 characters only.
 - When the requirement is about parameters, check them in the function that answers, for
   example return a 400 when `page` is missing. The screen then shows the defect.
@@ -392,11 +392,11 @@ void main() {
   group('FakeServer', () {
     test('answers a registered route and records the call', () async {
       final server = FakeServer()
-        ..on('GET', '/cart', (_) => jsonResponse('"Trà đá"'));
+        ..on('GET', '/cart', (_) => jsonResponse('"Matcha 抹茶"'));
 
       final response = await server.client.get(_cart);
 
-      expect(response.body, '"Trà đá"');
+      expect(response.body, '"Matcha 抹茶"');
       expect(server.sent('GET', '/cart'), hasLength(1));
     });
 
@@ -520,14 +520,14 @@ void main() {
     server.on(
       'POST',
       '/a',
-      (_) => jsonResponse('{"ok": true, "name": "Trà đá"}'),
+      (_) => jsonResponse('{"ok": true, "name": "Matcha 抹茶"}'),
     );
     final response = await dio.post<Map<String, dynamic>>(
       '/a',
       data: {'id': 1},
       options: Options(headers: {'authorization': 'Bearer t'}),
     );
-    expect(response.data, {'ok': true, 'name': 'Trà đá'});
+    expect(response.data, {'ok': true, 'name': 'Matcha 抹茶'});
     expect(jsonDecode(server.sent('POST', '/a').single.body), {'id': 1});
     expect(
       server.sent('POST', '/a').single.headers['authorization'],

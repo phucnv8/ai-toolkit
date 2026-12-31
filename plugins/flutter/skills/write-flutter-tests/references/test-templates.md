@@ -94,7 +94,7 @@ void main() {
         'GET',
         '/cart',
         (_) => jsonResponse(
-          '{"items": [{"id": "a", "name": "Trà đá", "price": 12500}]}',
+          '{"items": [{"id": "a", "name": "Matcha 抹茶", "price": 12500}]}',
         ),
       );
 
@@ -102,7 +102,7 @@ void main() {
 
       expect(items, hasLength(1));
       expect(items.single.id, 'a');
-      expect(items.single.name, 'Trà đá');
+      expect(items.single.name, 'Matcha 抹茶');
       expect(items.single.price, 12500);
     });
 
@@ -332,7 +332,7 @@ void main() {
   testWidgets('an item returns with a message when removing it fails', (
     tester,
   ) async {
-    await tester.startApp(
+    final server = await tester.startApp(
       routes: (server) => server
         ..on(
           'GET',
@@ -348,6 +348,9 @@ void main() {
 
     await tester.waitFor(CartRobot.removeFailed);
     expect(CartRobot.item('a'), findsOneWidget);
+
+    await tester.closeApp();
+    expect(server.sent('POST', '/cart/remove'), hasLength(1));
   });
 }
 ```
@@ -375,7 +378,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('a person removes the only item from the cart', (tester) async {
-    await tester.startApp(
+    final server = await tester.startApp(
       routes: (server) => server
         ..on(
           'GET',
@@ -390,6 +393,8 @@ void main() {
     await cart.remove('Tea');
 
     await tester.waitFor(find.text('Your cart is empty'));
+    await tester.closeApp();
+    expect(server.sent('POST', '/cart/remove'), hasLength(1));
   });
 }
 ```
@@ -416,9 +421,8 @@ void main() {
         (_) => jsonResponse(cartJson([cartItem(name: 'Tea')])),
       ),
     );
-    if (await $.platform.mobile.isPermissionDialogVisible()) {
-      await $.platform.mobile.grantPermissionWhenInUse();
-    }
+    // A fresh install always asks. The test fails when the dialog is missing.
+    await $.platform.mobile.grantPermissionWhenInUse();
 
     await CartRobot($.tester).open();
 
@@ -443,5 +447,5 @@ void main() {
 ## Before calling it done
 
 1. Break the app exactly where the test points; the test must go red.
-2. Run it three times in random order; all three must be green.
+2. Run it several times in random order (three is our own default); every run must be green.
 3. `flutter analyze` reports nothing in the new files.

@@ -50,12 +50,12 @@ PATTERNS = [
      "is this fixed date far enough away?"),
     ("AT-18", r"\.(platform|instance|global)\s*=[^=]", DART, "look for addTearDown next to it"),
     ("AT-18", r"createTemp(Sync)?\(", DART, "look for addTearDown deleting the folder"),
-    ("AT-20", r"\bskip:\s*true|\bretry:\s*\d", TESTS, "reason, ticket and deadline are missing"),
+    ("AT-20", r"\bskip:\s*true|\bretry:\s*\d", TESTS, "reason and ticket are missing"),
     ("AT-21", r"\btester\.(tap|enterText|drag|fling|longPress|tapAt|scrollUntilVisible)\(", {"flow", "device"},
      "actions go through a robot"),
     ("AT-23", r"\bruntimeType\b", DART, "find by key"),
     ("AT-24", r"\bexpect\(", {"robot"}, "business checks belong in the test body"),
-    ("AT-29", r"[\w.+-]+@(?!example\.)[\w-]+\.(com|net|org)\b", DART | {"fixture"}, "real person's data?"),
+    ("AT-29", r"[\w.+-]+@(?!(?:[\w-]+\.)*example\.)(?:[\w-]+\.)+(com|net|org)\b", DART | {"fixture"}, "real person's data?"),
 ]
 # "Nothing happened" checks need the whole passage, so only point at them.
 NEGATIVE = re.compile(r"\bfindsNothing\b|\bisEmpty\b|\bverifyNever\(|expect:\s*\(\)\s*=>\s*(const\s*)?(<\w+>)?\[\]")
@@ -82,9 +82,9 @@ class Config:
 
     kinds: list = field(default_factory=list)
     patterns: list = field(default_factory=list)
-    case_key: str | None = None
-    case_key_column: str = "case_key"
-    case_columns: list = field(default_factory=lambda: ["precondition", "steps", "test_data", "expected"])
+    case_id: str | None = None
+    case_id_column: str = "id"
+    case_columns: list = field(default_factory=lambda: ["steps", "expected"])
 
     @staticmethod
     def load(path: str) -> Config:
@@ -141,7 +141,7 @@ def added_lines(diff: str) -> dict[str, list[tuple[int, str]]]:
     return files
 
 
-def case_keys(lines: list[tuple[int, str]], pattern: str) -> list[tuple[int, str]]:
+def case_ids(lines: list[tuple[int, str]], pattern: str) -> list[tuple[int, str]]:
     """Case IDs at the start of test names, in order, without repeats."""
     found: dict[str, int] = {}
     for number, line in lines:
@@ -162,12 +162,13 @@ def load_cases(path: str, column: str) -> dict[str, dict[str, str]]:
 
 
 def print_cases(lines: list[tuple[int, str]], cases: dict[str, dict[str, str]], config: Config) -> None:
-    for number, key in case_keys(lines, config.case_key):
+    for number, key in case_ids(lines, config.case_id):
         if key not in cases:
             print(f"  CASE   line {number}: {key} is NOT in the list of cases")
             continue
         print(f"  CASE   line {number}: {key}")
         for column in config.case_columns:
+            # Excel writes a line break inside a cell as _x000D_.
             if value := " ".join((cases[key].get(column) or "").replace("_x000D_", " ").split()):
                 print(f"         {column}: {value}")
 
@@ -207,9 +208,9 @@ def main() -> None:
     parser.add_argument("--cases", help="list of test cases as CSV")
     args = parser.parse_args()
     config = Config.load(args.config) if args.config else Config()
-    if args.cases and not config.case_key:
-        parser.error("--cases needs a case_key entry in the --config file")
-    cases = load_cases(args.cases, config.case_key_column) if args.cases else None
+    if args.cases and not config.case_id:
+        parser.error("--cases needs a case_id entry in the --config file")
+    cases = load_cases(args.cases, config.case_id_column) if args.cases else None
 
     files = from_diff(args.base, args.head, config) if args.base else from_paths(args.paths, config)
     if not files:

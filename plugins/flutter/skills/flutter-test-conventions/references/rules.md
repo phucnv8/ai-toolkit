@@ -30,7 +30,7 @@ The marks after each title show how well the rule is supported: ●●● two or
 
 **AT-04 · `block` · Check at least one observable result ●●**
 - **If the behavior in the test's name were removed, would the test fail?** Still green means a violation.
-- Valid results: what the user sees, what the server receives, a value or state exposed to callers. A wait helper with a timeout counts, because it fails when time runs out.
+- Valid results: what the user sees, what the server receives, a value or state exposed to callers. A wait helper with a timeout counts, because it fails when time runs out. Walking through screens without checking a result does not.
 - Common miss: the name says "debounces for 300 ms" but the test only waits longer than 300 ms and checks the result. It must also check just before 300 ms.
 
 **AT-05 · `should` · Check results, not how the code works inside ●●●**
@@ -40,9 +40,10 @@ The marks after each title show how well the rule is supported: ●●● two or
 **AT-06 · `should` · For writes, check content, count and screen ●**
 - Applies when the test is about sending something: post, edit, delete, like, order.
 - Three checks: the right content was sent, it was sent the right number of times, and the user sees the right thing afterwards.
+- When the test only reads data, the right result on screen is enough. Check the request as well when the screen would look the same with a wrong parameter, such as a filter or a page number (AT-26).
 
   ```dart
-  expect(requests.last.body, {'action': 'UP'});
+  expect(requests.last.body, {'id': 'item-1'});
   await closeApp(tester);            // let pending work finish
   expect(requests, hasLength(1));    // sent exactly once
   ```
@@ -59,7 +60,7 @@ The marks after each title show how well the rule is supported: ●●● two or
   | A state class does nothing | Move fake time past the timers of that class |
 
 - Second, the finder used with `findsNothing` must match that element somewhere else in the suite. With a mistyped key, `findsNothing` always holds.
-- **Closing the app** (`closeApp` in AT-06) means: `pump` enough fake time for every timer to fire, then `pumpWidget(const SizedBox())`. Make it one shared helper.
+- **Closing the app** (`closeApp` in AT-06) means: `pump` enough fake time for every timer to fire (longer than the longest timer still running), then `pumpWidget(const SizedBox())`. Make it one shared helper.
 - Check the screen before closing the app. Afterwards `findsNothing` always holds.
 
 **AT-08 · `block` · Never let a tap miss while the test stays green ●●**
@@ -68,8 +69,9 @@ The marks after each title show how well the rule is supported: ●●● two or
 - `tapAt(offset)` only when the position is what is being tested: tapping outside to dismiss, a second tap where the button has just disappeared.
 
 **AT-09 · `should` · Write expected values literally, from the requirement ●●**
-- Wrong: `expect(text, formatPrice(12500))`. Right: `expect(text, '12.500')`.
-- Do not run the app and copy its output into `expect`. An unusual value must be traceable to the spec, the test case or the design.
+- Wrong: `expect(text, formatPrice(12500))`. Right: `expect(text, '12,500')`.
+- Raise to `block` when the expected value comes from the app itself: an app function calculates it, or the app was run and its output copied into `expect`. When the app is wrong, such a test stays green.
+- An unusual value must be traceable to the spec, the test case or the design.
 - Strings from the app's translations are fine for finding an element. Wording that appears in the test name or in the expected result of a case is a requirement: write it out.
 - **A test that carries a case ID must match that case:** every step, the right data, the right result. A missing step, changed data, or the app's current wording copied without a note raises this to `block`, because the report will mark an unchecked case as passed. Visual details (size, corner radius) stay `should`: check them, or note that a golden test covers them.
 
@@ -112,7 +114,8 @@ The marks after each title show how well the rule is supported: ●●● two or
 **AT-17 · `should` · No dependence on the real clock or random values ●●●**
 - Ask: would it pass at 23:59, at the weekend, next year? If not, raise to `block`.
 - Expiry dates in fixtures are far enough away and commented, or computed at run time.
-- When the app reads the system clock directly, one `DateTime.now()` stored in a variable is acceptable, kept well away from day and hour boundaries.
+- Code that takes a clock or a `now` parameter: pass a fixed time. App that reads the time through `package:clock`: set it with `withClock` or count from `clock.now()`, and do not use `DateTime.now()` in the test.
+- App that calls `DateTime.now()` directly: call it once in the test, store it, and compute the data from it, a few seconds away from the point where the result changes (5 minutes 10 seconds ago, not 5 minutes). `tester.pump` does not move this clock, and with a fixed date "5 minutes ago" becomes "1 year ago".
 
 **AT-18 · `block` · Independent tests that restore what they share ●●●**
 - No global variable that one test writes and another reads.
@@ -126,7 +129,7 @@ The marks after each title show how well the rule is supported: ●●● two or
 
 **AT-20 · `block` · No retries, longer timeouts or skips to hide a failure ●●●**
 - No `retry`. A longer timeout needs a measured reason.
-- A skipped test shows its reason when run, with a ticket and a deadline. A bare `skip: true` is a violation. Without a ticket, name the person who handles it; with neither, `should`.
+- A skipped test shows its reason when run, with a ticket or the name of the person who handles it; with neither, `should`. A bare `skip: true` is a violation. A project may also ask for a deadline.
 - The `skip` of `testWidgets` only takes true or false. Wrap the test in a `group` with `skip: 'reason'` so the reason shows when run.
 - A test skipped because the app is wrong must fail under `--run-skipped`, at the exact point where the app is wrong.
 
@@ -165,9 +168,10 @@ The marks after each title show how well the rule is supported: ●●● two or
 - A mock that accepts `any()` and returns a default also hides unknown requests: `verify` the real arguments, above all when the expected result is "empty".
 
 **AT-27 · `should` · Fixtures match the API contract and name their source ●●●**
-- For a newly faked API, record the source (Swagger, Postman) and the date in a file next to the fixtures. Without documentation, write "not confirmed with the backend".
-- Field names and types are the real ones and parse with the real DTO. Do not copy one JSON into several files.
-- Keep the real **shape** of a value when the app branches on it. If the app tells an ID from a username by the UUID format, a fake ID such as `user-1` sends it down the wrong branch.
+- For a newly faked API, record the source (Swagger, Postman) and the date, in a comment on the fixture or in a file next to it. Without documentation, write "not confirmed with the backend".
+- Field names and types are the real ones and parse with the real DTO. Raise to `block` when the structure differs from the API: a wrong field name or type, a missing required field, a missing or extra wrapper. The test then passes on data the app never receives.
+- A missing source note or a fixture in the wrong folder stays `should`. Do not copy one JSON into several files.
+- Keep the real **shape** of a value when the app branches on it. If the app picks a path by the format of an ID, a made-up ID in another format sends it down the wrong path.
 
 **AT-28 · `block` · Shared test code has its own tests ●●●**
 - Applies to the boot harness, wait helpers, driver, fake server, network guard, scripts, robots that calculate something and fakes with rules of their own (filtering, sorting, paging). Not to fakes that only store and return data, robots that only forward actions, or a fake server private to one group of tests that only returns fixtures.
